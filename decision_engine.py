@@ -1,15 +1,24 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from fastai.tabular.all import (
-    TabularDataLoaders,
-    Normalize,
-    RandomSplitter,
-    tabular_learner,
-    accuracy,
-    load_learner,
-    range_of,
-)
+import streamlit as st
+
+HAS_FASTAI = False
+try:
+    from fastai.tabular.all import (
+        TabularDataLoaders,
+        Normalize,
+        Categorify,
+        tabular_learner,
+        accuracy,
+        rmse,
+        load_learner,
+        range_of,
+    )
+    HAS_FASTAI = True
+except (ImportError, ModuleNotFoundError):
+    HAS_FASTAI = False
+
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = BASE_DIR / "model"
@@ -85,7 +94,7 @@ MIN_TEMP_LIMITS = {
     "grapes": 10.0,
 }
 
-
+@st.cache_resource
 def _train_local_model() -> object:
     """Trains and exports crop_classifier.pkl in the host environment if missing or mismatched."""
     print("[INFO] Building compatible local FastAI crop_classifier.pkl...")
